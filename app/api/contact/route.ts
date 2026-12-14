@@ -28,7 +28,9 @@ async function readJson(request: Request): Promise<unknown> {
 export async function POST(request: Request) {
   const config = contactConfig();
   if (!config) return json(503, "現在フォームを利用できません。ほかの窓口をご利用ください。");
-  if (request.headers.get("origin") !== config.origin) return json(403, "送信元を確認できませんでした。");
+  const origin = request.headers.get("origin");
+  const isProductionAlias = config.origin === "https://pokenae.com" && origin === "https://www.pokenae.com";
+  if (origin !== config.origin && !isProductionAlias) return json(403, "送信元を確認できませんでした。");
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return json(415, "送信形式が正しくありません。");
   let input;
   try {
