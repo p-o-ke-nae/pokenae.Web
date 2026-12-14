@@ -12,6 +12,7 @@ export default defineConfig({
       ...process.env,
       CONTENT_SOURCE: "fixture",
       NEXTAUTH_SECRET: "e2e-secret",
+      ADMIN_EMAILS: "e2e-editor@example.invalid",
       GOOGLE_CLIENT_ID: "e2e-client",
       GOOGLE_CLIENT_SECRET: "e2e-secret",
     },
