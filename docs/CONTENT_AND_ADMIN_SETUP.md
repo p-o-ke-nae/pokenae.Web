@@ -99,3 +99,5 @@ GitHubは`GITHUB_`で始まるSecret名を予約しているため、GitHub上�
 ACAデプロイでは、Environment SecretsをAzure secretsへ設定し、常に同じsecretrefでコンテナへ渡します。必須secretの空値、またはGitHub Appの実値とセンチネルの混在は設定ミスとして拒否します。`NEXTAUTH_SECRET`、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`も同じEnvironment Secretsから渡します。
 
 公開設定 `CONTENT_REPOSITORY_OWNER`、`CONTENT_REPOSITORY_NAME`、`CONTENT_REPOSITORY_REF` はVariablesまたはCompose環境変数として注入します。秘密鍵はクライアント向け `NEXT_PUBLIC_*` に設定しないでください。
+
+ライブラリ配布は、同じ公開 GitHub リポジトリの最新正式 Release に含まれ、GitHub が SHA-256 を提示する公開 .nupkg を案内します。外部レジストリや任意の配布先URLは公開フォームに登録できません。
