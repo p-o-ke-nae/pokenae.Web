@@ -22,19 +22,19 @@ export function githubReleaseFixture(digest: string | null = `sha256:${installer
     assets: [
       {
         name: "manifest.json",
-        browser_download_url: "https://github.com/releases/manifest.json",
+        browser_download_url: "https://github.com/p-o-ke-nae/BlinkObserverTool/releases/download/v1.2.3/manifest.json",
         url: "https://api.github.com/assets/manifest",
         digest: null,
       },
       {
         name: releaseManifestFixture.installer,
-        browser_download_url: "https://github.com/releases/BlinkObserverTool.msi",
+        browser_download_url: "https://github.com/p-o-ke-nae/BlinkObserverTool/releases/download/v1.2.3/BlinkObserverTool.msi",
         url: "https://api.github.com/assets/installer",
         digest,
       },
       {
         name: `${releaseManifestFixture.installer}.sha256`,
-        browser_download_url: "https://github.com/releases/BlinkObserverTool.msi.sha256",
+        browser_download_url: "https://github.com/p-o-ke-nae/BlinkObserverTool/releases/download/v1.2.3/BlinkObserverTool.msi.sha256",
         url: "https://api.github.com/assets/checksum",
         digest: null,
       },

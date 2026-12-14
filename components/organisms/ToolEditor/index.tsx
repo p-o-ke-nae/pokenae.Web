@@ -1,4 +1,5 @@
 "use client";
+import { RepositoryImport } from "./RepositoryImport";
 
 import { cloneElement, FormEvent, type ReactElement, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -414,11 +415,11 @@ export default function ToolEditor({ initial, baseRevision, tagDefinitions = [] 
           disabled={busy || loadingPullRequests}
           onChange={(event) => void loadPullRequest(Number(event.target.value))}
         >
-          <option value="">{loadingPullRequests ? "Pull Request を読込中…" : "main から新しい Pull Request を作成"}</option>
+          <option value="">{loadingPullRequests ? "Pull Request を読込中…" : "公開済みの設定から編集する"}</option>
           {pullRequests.map((pullRequest) => <option key={pullRequest.number} value={pullRequest.number}>#{pullRequest.number} {pullRequest.title}</option>)}
         </select>
       </label>
-      {selected && <a href={selected.url} target="_blank" rel="noreferrer">選択中の Pull Request を開く</a>}
+      {selected && <a href={selected.url} target="_blank" rel="noreferrer">レビュー待ちの公開申請を GitHub で開く</a>}
     </div>
 
     <ContentItemGrid
@@ -430,12 +431,14 @@ export default function ToolEditor({ initial, baseRevision, tagDefinitions = [] 
         slug: tool.slug,
         kind: kindLabels[tool.kind],
         repository: tool.repository,
+        publication: initialTools.some((item) => item.slug === tool.slug) ? "公開設定あり" : selected ? "レビュー待ち" : "下書き",
       }))}
       columns={[
         { key: "displayName", header: "表示名", width: "12rem" },
         { key: "slug", header: "slug", width: "10rem" },
         { key: "kind", header: "種別", width: "7.5rem" },
         { key: "repository", header: "リポジトリ", width: "13rem" },
+        { key: "publication", header: "状態", width: "7rem" },
       ]}
       invalidIndexes={invalidIndexes}
       disabled={busy}
@@ -450,6 +453,10 @@ export default function ToolEditor({ initial, baseRevision, tagDefinitions = [] 
         const tool = tools[index];
         return <fieldset className="tool-editor__card" disabled={busy}>
         <div className="tool-editor__grid">
+          <RepositoryImport repository={tool.repository} onImport={({ repository, name, description }) => update(index, {
+            repository, slug: tool.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), displayName: tool.displayName || name, summary: tool.summary || description || "",
+          })} />
+          {fieldError(index, "repository") && <p role="alert" id={errorId(index, "repository")}>{fieldError(index, "repository")}</p>}
           <Field label="slug" error={fieldError(index, "slug")} errorId={errorId(index, "slug")}>
             <input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={tool.slug} onChange={(event) => update(index, { slug: event.target.value })} />
           </Field>
@@ -459,9 +466,7 @@ export default function ToolEditor({ initial, baseRevision, tagDefinitions = [] 
           <Field wide label="概要" error={fieldError(index, "summary")} errorId={errorId(index, "summary")}>
             <textarea required rows={3} value={tool.summary} onChange={(event) => update(index, { summary: event.target.value })} />
           </Field>
-          <Field label="リポジトリ (owner/name)" error={fieldError(index, "repository")} errorId={errorId(index, "repository")}>
-            <input required pattern="[\w.-]+/[\w.-]+" value={tool.repository} onChange={(event) => update(index, { repository: event.target.value })} />
-          </Field>
+          <details className="notice tool-editor__wide"><summary>掲載内容のプレビュー</summary><p><strong>{tool.displayName || "（ツール名）"}</strong></p><p>{tool.summary || "（概要）"}</p><p>{tool.kind ? kindLabels[tool.kind] : "種別未選択"}</p></details>
           <Field label="種別" error={fieldError(index, "kind")} errorId={errorId(index, "kind")}>
             <select required value={tool.kind} onChange={(event) => update(index, { kind: event.target.value as ToolKind | "" })}>
               <option value="">選択してください</option>
@@ -550,7 +555,7 @@ export default function ToolEditor({ initial, baseRevision, tagDefinitions = [] 
         <input type="checkbox" checked={skipInfo} disabled={busy} onChange={(event) => { setSkipInfo(event.target.checked); clearFeedback(); }} />
         INFOに表示しない
       </label>
-      <button type="submit" className="button-link" disabled={busy}>{saving ? "保存中…" : loadingPullRequest ? "読込中…" : selected ? "同じ Pull Request を更新" : "Pull Request を作成"}</button>
+      <button type="submit" className="button-link" disabled={busy}>{saving ? "保存中…" : loadingPullRequest ? "読込中…" : selected ? "公開申請を更新" : "公開を申請する"}</button>
       {message && <p role={messageIsError ? "alert" : "status"} className={messageIsError ? "notice notice--error" : "notice"}>{message}</p>}
     </form>
 

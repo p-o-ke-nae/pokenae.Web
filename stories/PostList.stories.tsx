@@ -11,6 +11,7 @@ const meta = {
     },
   },
   args: {
+    now: Date.parse("2026-12-14T00:00:00Z"),
     baseRevision: 'storybook-revision',
     posts: [
       {
