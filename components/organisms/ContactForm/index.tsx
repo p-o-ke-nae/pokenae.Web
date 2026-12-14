@@ -1,17 +1,27 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import CustomButton from "@/components/atoms/CustomButton";
+import CustomComboBox from "@/components/atoms/CustomComboBox";
+import CustomLabel from "@/components/atoms/CustomLabel";
+import CustomMessageArea from "@/components/atoms/CustomMessageArea";
+import CustomTextArea from "@/components/atoms/CustomTextArea";
+import CustomTextBox from "@/components/atoms/CustomTextBox";
+import styles from "./ContactForm.module.css";
 
 type Option = { id: string; label: string };
 
 export default function ContactForm({ options, initial }: { options: Option[]; initial?: string }) {
-  const [target, setTarget] = useState(options.some(({ id }) => id === initial) ? initial! : "other");
+  const defaultTarget = options.find(({ id }) => id === initial)?.id ?? "";
+  const [target, setTarget] = useState(defaultTarget);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<{ ok: boolean; text: string } | null>(null);
   const pending = useRef<{ key: string; payload: string } | null>(null);
   const inFlight = useRef(false);
-  const matches = options.filter((option) => option.id === target || option.id === "other" || option.label.toLocaleLowerCase("ja").includes(query.trim().toLocaleLowerCase("ja")));
+  const normalized = query.trim().toLocaleLowerCase("ja");
+  const filtered = options.filter(({ id, label }) => id !== "other" && label.toLocaleLowerCase("ja").includes(normalized));
+  const matches = options.filter((option) => option.id === target || option.id === "other" || filtered.includes(option));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,6 +47,8 @@ export default function ContactForm({ options, initial }: { options: Option[]; i
       }
       pending.current = null;
       form.reset();
+      setTarget(defaultTarget);
+      setQuery("");
       setOutcome({ ok: true, text: "お問い合わせを受け付けました。" });
     } catch {
       setOutcome({ ok: false, text: "受付結果を確認できませんでした。内容はそのままで再試行してください。" });
@@ -46,22 +58,60 @@ export default function ContactForm({ options, initial }: { options: Option[]; i
     }
   }
 
-  return <form className="stack" onSubmit={submit} aria-label="お問い合わせフォーム">
-    <fieldset disabled={busy} className="stack" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-      <label htmlFor="contact-query">ツール・記事を検索</label>
-      <input id="contact-query" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
-      <label htmlFor="contact-target">お問い合わせ対象</label>
-      <select id="contact-target" value={target} onChange={(e) => setTarget(e.target.value)}>
-        {matches.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-      </select>
-      <label htmlFor="contact-message">お問い合わせ内容（必須）</label>
-      <textarea id="contact-message" name="message" required maxLength={4000} rows={6} />
-      <label htmlFor="contact-email">返信先メールアドレス（任意）</label>
-      <input id="contact-email" name="email" type="email" autoComplete="email" maxLength={254} />
-      <div hidden><label>ウェブサイト<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <p>入力内容はお問い合わせへの対応のため非公開のチケットに保存します。パスワードなどの秘密情報は入力しないでください。</p>
-      <div><button className="button-link" type="submit">{busy ? "送信中…" : "送信する"}</button></div>
-    </fieldset>
-    {outcome && <p role={outcome.ok ? "status" : "alert"}>{outcome.text}</p>}
-  </form>;
+  return (
+    <form className={styles.panel} onSubmit={submit} aria-labelledby="contact-form-title">
+      <header>
+        <h2 id="contact-form-title">フォームで問い合わせる</h2>
+        <p className={styles.hint}>お問い合わせ先を選び、内容を入力してください。</p>
+      </header>
+      <fieldset disabled={busy} className={styles.fields}>
+        <div className={styles.field}>
+          <CustomLabel htmlFor="contact-target" className={styles.label}>
+            お問い合わせ対象 <span className={styles.required}>必須</span>
+          </CustomLabel>
+          <CustomComboBox id="contact-target" className={styles.control} placeholder="対象を選択してください"
+            value={target} onChange={(e) => setTarget(e.target.value)} aria-describedby="contact-target-hint" required>
+            {matches.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </CustomComboBox>
+          <p id="contact-target-hint" className={styles.hint}>サイト全体や該当する項目がない場合は「その他」を選んでください。</p>
+          <details className={styles.search}>
+            <summary>ツール・記事の名前で絞り込む</summary>
+            <div className={styles.field}>
+              <CustomLabel htmlFor="contact-query" className={styles.label}>ツール・記事名</CustomLabel>
+              <CustomTextBox id="contact-query" className={styles.control} type="search" autoComplete="off" enterKeyHint="search"
+                placeholder="例：BlinkObserverTool" value={query} aria-describedby="contact-query-hint"
+                onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault();
+                }} />
+              <p id="contact-query-hint" className={styles.hint} aria-live="polite">
+                {query.trim() ? (filtered.length ? "候補 " + filtered.length + " 件。上の選択欄から選べます。" : "一致する項目がありません。検索語を変えるか「その他」を選んでください。") : "入力すると上の選択肢を絞り込めます。"}
+              </p>
+            </div>
+          </details>
+        </div>
+        <div className={styles.field}>
+          <CustomLabel htmlFor="contact-message" className={styles.label}>
+            お問い合わせ内容 <span className={styles.required}>必須</span>
+          </CustomLabel>
+          <CustomTextArea id="contact-message" name="message" className={styles.control} required maxLength={4000} rows={4}
+            placeholder="質問や気づいたことを入力" aria-describedby="contact-message-hint" />
+          <p id="contact-message-hint" className={styles.hint}>不具合の場合は、何をしたときにどうなったかも教えてください。</p>
+        </div>
+        <div className={styles.field}>
+          <CustomLabel htmlFor="contact-email" className={styles.label}>
+            返信先メールアドレス <span className={styles.optional}>任意</span>
+          </CustomLabel>
+          <CustomTextBox id="contact-email" name="email" className={styles.control} type="email" autoComplete="email"
+            inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={254} placeholder="name@example.com"
+            aria-describedby="contact-email-hint" />
+          <p id="contact-email-hint" className={styles.hint}>返信を希望する場合に入力してください。</p>
+        </div>
+        <div hidden><label>ウェブサイト<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+        <p className={styles.privacy}>送信内容は非公開のチケットに保存されます。パスワードなどの秘密情報は入力しないでください。</p>
+        <CustomButton className={styles.submit} type="submit" variant="accent" fullWidth
+          isLoading={busy} loadingLabel="送信中…">問い合わせを送信</CustomButton>
+      </fieldset>
+      {outcome && <CustomMessageArea variant={outcome.ok ? "success" : "error"}>{outcome.text}</CustomMessageArea>}
+    </form>
+  );
 }
