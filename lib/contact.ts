@@ -9,20 +9,26 @@ export const contactSchema = z.object({
   website: z.string().max(200).default(""),
 }).strict();
 
-type Catalog = Pick<ContentSnapshot, "posts" | "tools">;
+export type ContactCategory = "tool" | "app" | "post" | "other";
+export type ContactTarget = { id: string; category: ContactCategory; name: string; label: string; path: string };
+type Catalog = Pick<ContentSnapshot, "posts" | "tools" | "apps">;
 
-export function contactTargets({ posts, tools }: Catalog, now = Date.now()) {
+export function contactTargets({ posts, tools, apps }: Catalog, now = Date.now()): ContactTarget[] {
   return [
-    { id: "other", label: "その他", path: "" },
-    ...tools.map(({ slug, name }) => ({ id: `tool:${slug}`, label: `ツール：${name}`, path: `/tools/${slug}` })),
-    ...posts.filter((p) => p.status === "published" && Date.parse(p.publishedAt) <= now)
+    { id: "other", category: "other", name: "その他", label: "その他", path: "" },
+    ...tools.map(({ slug, name }) => ({
+      id: `tool:${slug}`, category: "tool" as const, name, label: `ツール：${name}`, path: `/tools/${slug}`,
+    })),
+    ...apps.filter(({ status }) => status === "published").map(({ slug, name, href }) => ({
+      id: `app:${slug}`, category: "app" as const, name, label: `Webアプリ：${name}`, path: href,
+    })),
+    ...posts.filter(({ status, publishedAt }) => status === "published" && Date.parse(publishedAt) <= now)
       .map(({ slug, title }) => ({
-        id: `post:${slug}`,
-        label: `記事：${title}`,
-        path: `/blog/${slug}`,
+        id: `post:${slug}`, category: "post" as const, name: title, label: `記事：${title}`, path: `/blog/${slug}`,
       })),
   ];
 }
+
 
 export function contactConfig(env: Record<string, string | undefined> = process.env) {
   if (env.CONTACT_ENABLED !== "true") return null;

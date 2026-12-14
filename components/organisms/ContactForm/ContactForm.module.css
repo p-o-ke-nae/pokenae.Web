@@ -68,16 +68,16 @@
   padding-top: 0.75rem;
 }
 
-.search summary {
-  align-content: center;
-  min-height: 2.75rem;
+.search { display: grid; justify-items: start; gap: 0.5rem; }
+.search .field { width: 100%; }
+.search .field[hidden] { display: none; }
+.fields button.searchToggle {
+  padding-inline: 0.7rem;
   color: var(--color-link);
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 600;
+  background: var(--background);
 }
+.fields .control, .fields .searchToggle { scroll-margin-block-start: 5rem; }
 
-.search[open] { padding-bottom: 0.25rem; }
 .fields button.submit {
   min-height: 3rem;
   border-color: var(--color-accent-25-strong);
