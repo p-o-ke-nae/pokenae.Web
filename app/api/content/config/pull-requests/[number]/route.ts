@@ -1,3 +1,4 @@
+import { getToolPublicationIssues } from "@/lib/tools/publication";
 import { NextResponse } from "next/server";
 import { getAdminAuthorization } from "@/lib/auth/admin";
 import { prepareBannerWrite, validateBannerImageReferences } from "../../../../../../lib/content/banner-admin";
@@ -230,6 +231,10 @@ export async function PUT(request: Request, context: Context) {
             });
     if (!prepared.success) {
       return NextResponse.json({ code: "CONTENT_VALIDATION_FAILED", error: "入力内容を確認してください。", issues: prepared.issues }, { status: 400 });
+    }
+    if (queryKind === "tools" && "value" in prepared && Array.isArray(prepared.value)) {
+      const publicationIssues = await getToolPublicationIssues(prepared.value);
+      if (publicationIssues.length) return NextResponse.json({ code: "TOOL_PUBLICATION_INVALID", error: "GitHub の公開・配布要件を確認してください。", issues: publicationIssues }, { status: 422 });
     }
     const updated = await updateEditableContentPullRequest({
       number,

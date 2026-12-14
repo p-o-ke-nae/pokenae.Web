@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 
 const mocks = vi.hoisted(() => ({
   getAdminAuthorization: vi.fn(),
+  getToolPublicationIssues: vi.fn(),
   getFreshContentAdminSnapshot: vi.fn(),
   usesContentFixtures: vi.fn(),
   createContentPullRequest: vi.fn(),
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   updateEditableContentPullRequest: vi.fn(),
 }));
 
+vi.mock("@/lib/tools/publication", () => ({ getToolPublicationIssues: mocks.getToolPublicationIssues }));
 vi.mock("@/lib/auth/admin", () => ({ getAdminAuthorization: mocks.getAdminAuthorization }));
 vi.mock("@/lib/content/repository", () => ({
   getFreshContentAdminSnapshot: mocks.getFreshContentAdminSnapshot,
@@ -38,6 +40,7 @@ describe("POST /api/content/config", () => {
       session: { user: { email: "admin@example.com" } },
     });
     mocks.usesContentFixtures.mockReturnValue(false);
+    mocks.getToolPublicationIssues.mockResolvedValue([]);
     mocks.getReservedTagDefinitions.mockResolvedValue([]);
     mocks.updateEditableContentPullRequest.mockResolvedValue({
       url: "https://example.test/pull/5",
@@ -234,6 +237,39 @@ describe("POST /api/content/config", () => {
         expect.objectContaining({ path: ["tools", 0, "docs"] }),
       ]),
     });
+    expect(mocks.createContentPullRequest).not.toHaveBeenCalled();
+  });
+
+  it("blocks the tool PR when publication cannot be confirmed", async () => {
+    mocks.createContentPullRequest.mockResolvedValue({
+      html_url: "https://example.test/pull/6",
+      number: 6,
+      base: { sha: "1111111111111111111111111111111111111111" },
+    });
+    mocks.getToolPublicationIssues.mockResolvedValue([{ path: ["tools", 0, "repository"], message: "Unavailable" }]);
+    const { POST } = await import("../../app/api/content/config/route");
+    const response = await POST(new Request("http://localhost/api/content/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: "tools",
+        baseRevision: "1111111111111111111111111111111111111111",
+        skipInfo: true,
+        value: [{
+          slug: "new-tool",
+          displayName: "New Tool",
+          summary: "tool",
+          repository: "p-o-ke-nae/new-tool",
+          kind: "library",
+          docs: { readme: "README.md", paths: [] },
+          release: { channel: "stable", manifestRequired: false },
+          showInPickup: false,
+          priority: 0,
+        }],
+      }),
+    }));
+
+    expect(response.status).toBe(422);
     expect(mocks.createContentPullRequest).not.toHaveBeenCalled();
   });
 

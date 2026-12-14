@@ -1,4 +1,5 @@
 "use client";
+import { RepositoryImport } from "./RepositoryImport";
 
 import { cloneElement, FormEvent, type ReactElement, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -452,6 +453,10 @@ export default function ToolEditor({ initial, baseRevision, tagDefinitions = [] 
         const tool = tools[index];
         return <fieldset className="tool-editor__card" disabled={busy}>
         <div className="tool-editor__grid">
+          <RepositoryImport repository={tool.repository} onImport={({ repository, name, description }) => update(index, {
+            repository, slug: tool.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), displayName: tool.displayName || name, summary: tool.summary || description || "",
+          })} />
+          {fieldError(index, "repository") && <p role="alert" id={errorId(index, "repository")}>{fieldError(index, "repository")}</p>}
           <Field label="slug" error={fieldError(index, "slug")} errorId={errorId(index, "slug")}>
             <input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={tool.slug} onChange={(event) => update(index, { slug: event.target.value })} />
           </Field>
@@ -462,9 +467,6 @@ export default function ToolEditor({ initial, baseRevision, tagDefinitions = [] 
             <textarea required rows={3} value={tool.summary} onChange={(event) => update(index, { summary: event.target.value })} />
           </Field>
           <details className="notice tool-editor__wide"><summary>掲載内容のプレビュー</summary><p><strong>{tool.displayName || "（ツール名）"}</strong></p><p>{tool.summary || "（概要）"}</p><p>{tool.kind ? kindLabels[tool.kind] : "種別未選択"}</p></details>
-          <Field label="リポジトリ (owner/name)" error={fieldError(index, "repository")} errorId={errorId(index, "repository")}>
-            <input required pattern="[\w.-]+/[\w.-]+" value={tool.repository} onChange={(event) => update(index, { repository: event.target.value })} />
-          </Field>
           <Field label="種別" error={fieldError(index, "kind")} errorId={errorId(index, "kind")}>
             <select required value={tool.kind} onChange={(event) => update(index, { kind: event.target.value as ToolKind | "" })}>
               <option value="">選択してください</option>

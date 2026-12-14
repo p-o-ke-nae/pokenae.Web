@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { contactConfig } from "@/lib/contact";
+import { getPublicToolRepository } from "@/lib/tools/public-repository";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CustomHeader from "@/components/atoms/CustomHeader";
@@ -23,10 +24,11 @@ export default async function ToolDetailPage({ params }: Props) {
   const snapshot = await getContentSnapshot();
   const tool = snapshot.tools.find((item) => item.slug === slug);
   if (!tool) notFound();
-  const [readme, release] = await Promise.all([getRepositoryReadme(tool.repository), getValidatedToolRelease(tool)]);
+  if (!await getPublicToolRepository(tool.repository)) return <main className="page-container"><CustomHeader>{tool.name}</CustomHeader><p className="notice">公開 GitHub リポジトリを確認できないため、配布は利用できません。</p></main>;
+  const [readme, release] = await Promise.all([getRepositoryReadme(tool.repository), tool.kind === "windows-app" ? getValidatedToolRelease(tool) : { available: false as const, reason: "", releaseUrl: undefined }]);
   return <main className="page-container"><header className="page-header"><CustomHeader>{tool.name}</CustomHeader><p className="page-lead">{tool.summary}</p><p><span className="pill">{tool.kind === "library" ? "開発者向けライブラリ" : "Windows アプリ"}</span></p></header>
     <section className="stack" aria-labelledby="distribution"><CustomHeader id="distribution" level={2}>配布</CustomHeader>
-      {tool.kind === "library" ? <div className="notice"><p>この製品はライブラリです。MSI インストーラーは提供しません。</p><p><a className="button-link" href={tool.packageUrl ?? `https://github.com/${tool.repository}/packages`} target="_blank" rel="noreferrer">NuGet / Package を開く</a></p></div>
+      {tool.kind === "library" ? <div className="notice"><p>この製品はライブラリです。MSI インストーラーは提供しません。</p><p><a className="button-link" href={`https://github.com/${tool.repository}/packages`} target="_blank" rel="noreferrer">NuGet / Package を開く</a></p></div>
       : release.available ? <div className="notice"><p>version {release.manifest.version} / {release.manifest.architecture} / Windows {release.manifest.minimumWindowsVersion} 以降</p><p><a className="button-link" href={release.installerUrl}>検証済み MSI をダウンロード</a> <a href={release.checksumUrl}>SHA-256</a></p><p>現在の MSI は未署名です。ダウンロード後に SHA-256 を確認してください。</p></div>
       : <div className="notice notice--error"><p>{release.reason}</p>{release.releaseUrl && <a href={release.releaseUrl} target="_blank" rel="noreferrer">GitHub Release を確認</a>}</div>}
     </section>
