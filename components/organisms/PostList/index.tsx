@@ -4,20 +4,17 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import DataTable, { type DataTableColumn } from '@/components/molecules/DataTable';
 import ResponsiveActionGroup from '@/components/molecules/ResponsiveActionGroup';
+import { publicationLabel } from '@/lib/content/publication-status';
 import type { Post } from '@/lib/content/types';
 
 type PostTableRow = Post & Record<string, unknown>;
 
-const postStatusLabels: Record<Post['status'], string> = {
-  published: '公開',
-  draft: '下書き',
-};
 
 function formatPublishedDate(value: string) {
   return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : value;
 }
 
-export default function PostList({ posts, baseRevision }: { posts: Post[]; baseRevision: string }) {
+export default function PostList({ posts, baseRevision, now }: { posts: Post[]; baseRevision: string; now: number }) {
   const router = useRouter();
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -54,7 +51,7 @@ export default function PostList({ posts, baseRevision }: { posts: Post[]; baseR
       key: 'status',
       header: '状態',
       width: '5rem',
-      render: (value) => <span data-column-measure="true">{postStatusLabels[value as Post['status']] ?? String(value ?? '')}</span>,
+      render: (_, post) => <span data-column-measure="true">{publicationLabel(post, now)}</span>,
     },
     {
       key: 'publishedAt',
