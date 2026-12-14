@@ -215,3 +215,30 @@ async function validateToolRelease(tool: ToolDefinition, live: boolean): Promise
 
   return { available: true, manifest, installerUrl: installer.browser_download_url, checksumUrl: checksum.browser_download_url };
 }
+
+
+export type LibraryPackage = { name: string; url: string; sha256: string };
+
+export async function getValidatedLibraryPackages(repository: string, live = false): Promise<LibraryPackage[]> {
+  try {
+    if (!await getPublicToolRepository(repository, live)) return [];
+    const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {
+      headers: githubHeaders, redirect: "error", signal: AbortSignal.timeout(8000),
+      ...(live ? { cache: "no-store" } : { next: { revalidate: 300 } }),
+    });
+    if (!response.ok) return [];
+    const result = githubReleaseSchema.safeParse(await response.json());
+    if (!result.success) return [];
+    const release = result.data;
+    if (!isReleaseUrl(release.html_url, repository, "tag", release.tag_name)) return [];
+    return release.assets.flatMap((asset) => {
+      if (!/\.nupkg$/i.test(asset.name)) return [];
+      const sha256 = asset.digest ? digestSha256(asset.digest) : null;
+      return sha256 && isReleaseUrl(asset.browser_download_url, repository, "download", release.tag_name, asset.name)
+        ? [{ name: asset.name, url: asset.browser_download_url, sha256 }]
+        : [];
+    });
+  } catch {
+    return [];
+  }
+}

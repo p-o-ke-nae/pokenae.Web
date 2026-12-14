@@ -118,3 +118,21 @@ describe("getValidatedToolRelease", () => {
     expect(fetcher).toHaveBeenCalledTimes(4);
   });
 });
+
+
+describe("getValidatedLibraryPackages", () => {
+  it("returns only hashed NuGet packages from the same GitHub release", async () => {
+    const release = githubReleaseFixture();
+    const asset = {
+      ...release.assets[0],
+      name: "Workbench.1.2.3.nupkg",
+      digest: `sha256:${installerSha256}`,
+      browser_download_url: release.html_url.replace("/tag/", "/download/") + "/Workbench.1.2.3.nupkg",
+    };
+    release.assets.push(asset, { ...asset, digest: null }, { ...asset, browser_download_url: "https://nuget.org/wrong" });
+    vi.stubGlobal("fetch", responseForRelease(release));
+    const { getValidatedLibraryPackages } = await import("./releases");
+    expect(await getValidatedLibraryPackages(tool.repository)).toEqual([{ name: asset.name, url: asset.browser_download_url, sha256: installerSha256 }]);
+    vi.unstubAllGlobals();
+  });
+});
