@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { contactConfig } from "@/lib/contact";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CustomHeader from "@/components/atoms/CustomHeader";
@@ -29,6 +31,7 @@ export default async function ToolDetailPage({ params }: Props) {
       : <div className="notice notice--error"><p>{release.reason}</p>{release.releaseUrl && <a href={release.releaseUrl} target="_blank" rel="noreferrer">GitHub Release を確認</a>}</div>}
     </section>
     {readme && <section aria-label={`${tool.name} README`}><SafeMarkdown source={readme.source} repositoryContext={readme} /></section>}
+    {contactConfig() && <p><Link href={"/contact?target=tool:" + encodeURIComponent(tool.slug)}>このツールについて問い合わせる</Link></p>}
     <ContentTagLinks tagIds={tool.tags} tagDefinitions={snapshot.tagDefinitions} listPath="/tools" />
   </main>;
 }
