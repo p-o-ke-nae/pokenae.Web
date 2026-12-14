@@ -48,6 +48,12 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Install mobile browser
+        run: npx playwright install --with-deps webkit
+
+      - name: Check the contact form at two phone widths
+        run: npm run test:e2e -- e2e/contact.spec.ts --project=mobile --project=contact-narrow
+
       - name: Test deployment configuration scripts
         shell: bash
         run: |

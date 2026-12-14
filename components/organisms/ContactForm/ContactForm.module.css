@@ -1,0 +1,88 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 42rem;
+  gap: 1rem;
+  padding: clamp(0.875rem, 3.5vw, 1.5rem);
+  border: 1px solid var(--color-base-70-dark);
+  border-radius: 0.75rem;
+  background: var(--color-base-70-light);
+}
+
+.panel h2 {
+  margin: 0 0 0.2rem;
+  color: var(--color-text-strong);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.fields, .field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.fields {
+  gap: 1.125rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field { gap: 0.35rem; }
+.fields .label { flex-wrap: wrap; gap: 0.5rem; font-size: 1rem; }
+.required, .optional { border-radius: 0.25rem; padding-inline: 0.35rem; font-size: 0.75rem; line-height: 1.65; }
+.required { background: var(--color-accent-25-light); color: var(--color-link); }
+.optional { background: var(--color-base-70); color: var(--color-text-strong); }
+
+.fields .control:is(input, select, textarea) {
+  border-color: var(--color-text-muted);
+  background-color: var(--background);
+  min-height: 2.75rem;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 1rem;
+}
+
+.fields .control:is(input, select, textarea):focus {
+  border-color: var(--color-accent-25-strong);
+  outline: 2px solid var(--color-accent-25-strong);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.fields .control:is(input, textarea)::placeholder { color: var(--color-text-muted); }
+.fields textarea.control { min-height: 7rem; }
+
+.hint, .privacy {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.privacy {
+  border-top: 1px solid var(--color-base-70-dark);
+  padding-top: 0.75rem;
+}
+
+.search summary {
+  align-content: center;
+  min-height: 2.75rem;
+  color: var(--color-link);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.search[open] { padding-bottom: 0.25rem; }
+.fields button.submit {
+  min-height: 3rem;
+  border-color: var(--color-accent-25-strong);
+  background-color: var(--color-accent-25-strong);
+  font-size: 1rem;
+}
+
+.fields .submit[type="submit"]:not(:disabled):hover { background-color: var(--color-link); }
