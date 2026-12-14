@@ -42,6 +42,8 @@ on:
         required: false
       GH_APP_PRIVATE_KEY_BASE64:
         required: false
+      CONTACT_REDMINE_API_KEY:
+        required: false
 
 jobs:
   deploy:
@@ -70,6 +72,12 @@ jobs:
           CONTENT_REPOSITORY_NAME: ${{ vars.CONTENT_REPOSITORY_NAME }}
           CONTENT_REPOSITORY_REF: ${{ vars.CONTENT_REPOSITORY_REF }}
           GAME_LIBRARY_API_VERSION_RANGE: ${{ vars.GAME_LIBRARY_API_VERSION_RANGE }}
+          CONTACT_ENABLED: ${{ vars.CONTACT_ENABLED }}
+          CONTACT_SITE_ORIGIN: ${{ vars.CONTACT_SITE_ORIGIN }}
+          CONTACT_REDMINE_URL: ${{ vars.CONTACT_REDMINE_URL }}
+          CONTACT_REDMINE_TRACKER_ID: ${{ vars.CONTACT_REDMINE_TRACKER_ID }}
+          CONTACT_REDMINE_NUMBER_FIELD_ID: ${{ vars.CONTACT_REDMINE_NUMBER_FIELD_ID }}
+          CONTACT_REDMINE_SOURCE_FIELD_ID: ${{ vars.CONTACT_REDMINE_SOURCE_FIELD_ID }}
         run: |
           set -euo pipefail
           trap 'rm -f .validated-runtime-env' EXIT
@@ -116,6 +124,12 @@ jobs:
           CONTENT_REPOSITORY_NAME: ${{ vars.CONTENT_REPOSITORY_NAME }}
           CONTENT_REPOSITORY_REF: ${{ vars.CONTENT_REPOSITORY_REF }}
           GAME_LIBRARY_API_VERSION_RANGE: ${{ vars.GAME_LIBRARY_API_VERSION_RANGE }}
+          CONTACT_ENABLED: ${{ vars.CONTACT_ENABLED }}
+          CONTACT_SITE_ORIGIN: ${{ vars.CONTACT_SITE_ORIGIN }}
+          CONTACT_REDMINE_URL: ${{ vars.CONTACT_REDMINE_URL }}
+          CONTACT_REDMINE_TRACKER_ID: ${{ vars.CONTACT_REDMINE_TRACKER_ID }}
+          CONTACT_REDMINE_NUMBER_FIELD_ID: ${{ vars.CONTACT_REDMINE_NUMBER_FIELD_ID }}
+          CONTACT_REDMINE_SOURCE_FIELD_ID: ${{ vars.CONTACT_REDMINE_SOURCE_FIELD_ID }}
         run: |
           set -euo pipefail
           umask 077
@@ -165,6 +179,7 @@ jobs:
           GITHUB_APP_ID: ${{ secrets.GH_APP_ID }}
           GITHUB_APP_INSTALLATION_ID: ${{ secrets.GH_APP_INSTALLATION_ID }}
           GITHUB_APP_PRIVATE_KEY_BASE64: ${{ secrets.GH_APP_PRIVATE_KEY_BASE64 }}
+          CONTACT_REDMINE_API_KEY: ${{ secrets.CONTACT_REDMINE_API_KEY }}
         run: |
           set -euo pipefail
           umask 077
@@ -184,6 +199,7 @@ jobs:
           printf '%s' "$GITHUB_APP_ID" > "$secret_upload_dir/github_app_id"
           printf '%s' "$GITHUB_APP_INSTALLATION_ID" > "$secret_upload_dir/github_app_installation_id"
           printf '%s' "$GITHUB_APP_PRIVATE_KEY_BASE64" > "$secret_upload_dir/github_app_private_key_base64"
+          printf '%s' "$CONTACT_REDMINE_API_KEY" > "$secret_upload_dir/contact_redmine_api_key"
           chmod 600 "$secret_upload_dir"/*
 
           ssh "$USERNAME@$HOST" -i private_key -p 22 'set -eu

@@ -4,12 +4,14 @@ vi.mock("server-only", () => ({}));
 
 const mocks = vi.hoisted(() => ({
   getAdminAuthorization: vi.fn(),
+  getToolPublicationIssues: vi.fn(),
   usesContentFixtures: vi.fn(),
   getEditableContentPullRequest: vi.fn(),
   getReservedTagDefinitions: vi.fn(),
   updateEditableContentPullRequest: vi.fn(),
 }));
 
+vi.mock("@/lib/tools/publication", () => ({ getToolPublicationIssues: mocks.getToolPublicationIssues }));
 vi.mock("@/lib/auth/admin", () => ({ getAdminAuthorization: mocks.getAdminAuthorization }));
 vi.mock("@/lib/content/repository", () => ({ usesContentFixtures: mocks.usesContentFixtures }));
 vi.mock("@/lib/content/schemas", async () => import("./schemas"));
@@ -118,6 +120,7 @@ const announcementHomeSchema = JSON.stringify({
 describe("banner pull request route", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mocks.getToolPublicationIssues.mockResolvedValue([]);
     mocks.getAdminAuthorization.mockResolvedValue({
       authorized: true,
       status: 200,

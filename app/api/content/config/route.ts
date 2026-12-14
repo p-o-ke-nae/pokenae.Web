@@ -1,3 +1,4 @@
+import { getToolPublicationIssues } from "@/lib/tools/publication";
 import { NextResponse } from "next/server";
 import { getAdminAuthorization } from "@/lib/auth/admin";
 import { announcementContentSchema, gitCommitShaSchema, updateContentSchema } from "@/lib/content/schemas";
@@ -84,6 +85,8 @@ export async function POST(request: Request) {
           issues: prepared.issues,
         }, { status: 400 });
       }
+      const publicationIssues = await getToolPublicationIssues(prepared.value);
+      if (publicationIssues.length) return NextResponse.json({ code: "TOOL_PUBLICATION_INVALID", error: "GitHub の公開・配布要件を確認してください。", issues: publicationIssues }, { status: 422 });
       contentFiles = prepared.files;
     } else if (data.kind === "apps") {
       const prepared = prepareAppWrite({

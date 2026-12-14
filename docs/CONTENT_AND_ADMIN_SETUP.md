@@ -73,6 +73,14 @@ node -e "const fs=require('fs'); process.stdout.write(Buffer.from(fs.readFileSyn
 
 記事・ホーム・ツール編集画面は取得時のcommit SHAをbase revisionとして保存要求へ含めます。保存前、commit作成前、Pull Request作成結果でmainのcommit SHAを確認し、不一致ならHTTP 409で拒否します。Pull Request作成と同時に競合を検出した場合は、そのPull Requestを閉じて作業branchを削除します。画面を再読込して最新内容から編集し直してください。
 
+### 公開 GitHub リポジトリからツールを登録する
+
+「ツール設定 → ツールを追加」で `https://github.com/owner/repository` を貼り付け、「GitHub から取り込む」を選びます。公開状態を確認し、未入力の slug・表示名・概要を補完します。README が見つかれば確認リンクを表示します。タグや種類などを確認し、既存の公開用 PR 手順で保存します。
+
+Windows アプリは、同じリポジトリの GitHub が返す最新安定版 Release に `manifest.json`、MSI、SHA-256 ファイルが揃っている必要があります。保存・既存 PR の修正時に公開状態と配布物を再検証します。ライブラリはそのリポジトリの GitHub Packages ページへ案内します。インストーラーの直接アップロード・任意の配布 URL・非公開リポジトリは使えません。
+
+既存データの書き換えは不要です。公開リポジトリが確認できない場合は、既存の詳細ページでも配布を表示しません。GitHub の一時障害やレート制限で検証できない場合は、復旧後にやり直してください。
+
 ## GitHub Actions / VPS / ACA
 
 Repository/Environment Secrets:
@@ -91,3 +99,5 @@ GitHubは`GITHUB_`で始まるSecret名を予約しているため、GitHub上�
 ACAデプロイでは、Environment SecretsをAzure secretsへ設定し、常に同じsecretrefでコンテナへ渡します。必須secretの空値、またはGitHub Appの実値とセンチネルの混在は設定ミスとして拒否します。`NEXTAUTH_SECRET`、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`も同じEnvironment Secretsから渡します。
 
 公開設定 `CONTENT_REPOSITORY_OWNER`、`CONTENT_REPOSITORY_NAME`、`CONTENT_REPOSITORY_REF` はVariablesまたはCompose環境変数として注入します。秘密鍵はクライアント向け `NEXT_PUBLIC_*` に設定しないでください。
+
+ライブラリ配布は、同じ公開 GitHub リポジトリの最新正式 Release に含まれ、GitHub が SHA-256 を提示する公開 .nupkg を案内します。外部レジストリや任意の配布先URLは公開フォームに登録できません。

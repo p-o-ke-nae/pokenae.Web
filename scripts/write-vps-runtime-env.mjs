@@ -42,7 +42,16 @@ for (const key of [
   }
 }
 
-const content = runtimeKeys
+const optionalKeys = [
+  "CONTACT_ENABLED", "CONTACT_SITE_ORIGIN", "CONTACT_REDMINE_URL", "CONTACT_REDMINE_TRACKER_ID",
+  "CONTACT_REDMINE_NUMBER_FIELD_ID", "CONTACT_REDMINE_SOURCE_FIELD_ID",
+];
+const configuredOptionalKeys = optionalKeys.filter((key) => process.env[key]);
+for (const key of configuredOptionalKeys) {
+  if (/[\r\n]/.test(process.env[key])) throw new Error(`${key} must be a single-line value`);
+}
+
+const content = [...runtimeKeys, ...configuredOptionalKeys]
   .map((key) => `${key}=${JSON.stringify(process.env[key])}`)
   .join("\n");
 

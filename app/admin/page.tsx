@@ -4,14 +4,20 @@ import CustomHeader from "@/components/atoms/CustomHeader";
 const adminLinks = [
   {
     href: "/admin/posts",
-    title: "記事管理",
+    title: "記事の公開管理",
     description: "ブログ記事の新規作成、編集、レビュー待ち Pull Request の確認を行います。",
-    action: "記事管理を開く",
+    action: "記事の公開管理を開く",
+  },
+  {
+    href: "/admin/content/tools",
+    title: "ツールの公開管理",
+    description: "公開GitHubリポジトリからツールを登録し、公開を申請します。",
+    action: "ツールの公開管理を開く",
   },
   {
     href: "/admin/content",
     title: "公開コンテンツ設定",
-    description: "バナー、ニュース、ツール、Webアプリ、タグを項目別に編集します。",
+    description: "バナー、ニュース、Webアプリ、タグを項目別に編集します。",
     action: "公開コンテンツ設定を開く",
   },
 ];

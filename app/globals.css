@@ -344,3 +344,7 @@ input:disabled.custom-checkbox--display-only,
 input:disabled.custom-radio--display-only {
   cursor: default;
 }
+
+.admin-publish-steps { display:flex; flex-wrap:wrap; gap:.5rem; list-style:none; padding:0; margin:.5rem 0; }
+.admin-publish-steps li { border:1px solid var(--color-base-70-dark); border-radius:.4rem; padding:.35rem .65rem; }
+.admin-publish-steps [aria-current="step"] { font-weight:700; border-color:currentColor; }

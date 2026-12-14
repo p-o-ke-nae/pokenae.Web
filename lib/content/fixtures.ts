@@ -1,3 +1,4 @@
+import matter from "gray-matter";
 import type { ContentSnapshot } from "./types";
 import type { ContentAdminSnapshot } from "./repository";
 
@@ -135,7 +136,10 @@ export const contentAdminFixture: ContentAdminSnapshot = {
   toolPaths: ["content/tools/blink-observer-tool.json"],
   appPaths: ["content/apps/game-library.json"],
   paths: [],
-  postSources: [],
+  postSources: contentFixture.posts.map(({ body, ...frontmatter }) => ({
+    path: "content/posts/" + frontmatter.slug + "/index.md",
+    source: matter.stringify(body, frontmatter),
+  })),
   schemas: {
     home: JSON.stringify({
       type: "array",
