@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { githubReleaseFixture, installerBytes, installerSha256, releaseManifestFixture } from "./releases.fixture";
 import type { ToolDefinition } from "../content/types";
+import type { GitHubReleaseAsset } from "./releases";
 
 vi.mock("server-only", () => ({}));
 
@@ -14,7 +15,7 @@ const tool: ToolDefinition = {
   tags: [],
 };
 
-function responseForRelease(release: ReturnType<typeof githubReleaseFixture>, installerResponse?: () => Response | Promise<Response>) {
+function responseForRelease(release: Omit<ReturnType<typeof githubReleaseFixture>, "assets"> & { assets: GitHubReleaseAsset[] }, installerResponse?: () => Response | Promise<Response>) {
   return vi.fn<typeof fetch>(async (input) => {
     const url = String(input);
     if (url === "https://api.github.com/repos/p-o-ke-nae/BlinkObserverTool") return Response.json({ private: false, visibility: "public", full_name: "p-o-ke-nae/BlinkObserverTool", default_branch: "main", description: null });
@@ -129,8 +130,8 @@ describe("getValidatedLibraryPackages", () => {
       digest: `sha256:${installerSha256}`,
       browser_download_url: release.html_url.replace("/tag/", "/download/") + "/Workbench.1.2.3.nupkg",
     };
-    release.assets.push(asset, { ...asset, digest: null }, { ...asset, browser_download_url: "https://nuget.org/wrong" });
-    vi.stubGlobal("fetch", responseForRelease(release));
+    const assets = [...release.assets, asset, { ...asset, digest: null }, { ...asset, browser_download_url: "https://nuget.org/wrong" }];
+    vi.stubGlobal("fetch", responseForRelease({ ...release, assets }));
     const { getValidatedLibraryPackages } = await import("./releases");
     expect(await getValidatedLibraryPackages(tool.repository)).toEqual([{ name: asset.name, url: asset.browser_download_url, sha256: installerSha256 }]);
     vi.unstubAllGlobals();
