@@ -24,7 +24,7 @@ export function contactTargets({ posts, tools }: Catalog, now = Date.now()) {
   ];
 }
 
-export function contactConfig(env = process.env) {
+export function contactConfig(env: Record<string, string | undefined> = process.env) {
   if (env.CONTACT_ENABLED !== "true") return null;
   const key = env.CONTACT_REDMINE_API_KEY;
   const tracker = Number(env.CONTACT_REDMINE_TRACKER_ID);
