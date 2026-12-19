@@ -38,54 +38,6 @@ describe('createContinueFormState', () => {
       variant: '0',
     });
 
-    describe('createSaveDataPrefillFormState', () => {
-      it('initializes save-data create fields from delete-and-new query parameters', () => {
-        const state = createSaveDataPrefillFormState(new URLSearchParams({
-          gameSoftwareMasterId: '101',
-          gameSoftwareId: '201',
-          gameConsoleId: '301',
-          accountId: '401',
-          memoryCardId: '501',
-          memo: 'ignored',
-        }));
-
-        expect(state).toMatchObject({
-          gameSoftwareMasterId: '101',
-          gameSoftwareId: '201',
-          gameConsoleId: '301',
-          accountId: '401',
-          memoryCardId: '501',
-          memo: '',
-          storyProgressDefinitionId: '',
-          dynamicFieldValues: {},
-        });
-      });
-    });
-
-    describe('createSaveDataPrefillFormState', () => {
-      it('initializes save-data create fields from delete-and-new query parameters', () => {
-        const state = createSaveDataPrefillFormState(new URLSearchParams({
-          gameSoftwareMasterId: '101',
-          gameSoftwareId: '201',
-          gameConsoleId: '301',
-          accountId: '401',
-          memoryCardId: '501',
-          memo: 'ignored',
-        }));
-
-        expect(state).toMatchObject({
-          gameSoftwareMasterId: '101',
-          gameSoftwareId: '201',
-          gameConsoleId: '301',
-          accountId: '401',
-          memoryCardId: '501',
-          memo: '',
-          storyProgressDefinitionId: '',
-          dynamicFieldValues: {},
-        });
-      });
-    });
-
     expect(continued.gameSoftwareMasterId).toBe('101');
     expect(continued.variant).toBe('1');
     expect(continued.label).toBe('');
@@ -206,5 +158,28 @@ describe('createContinueFormState', () => {
     });
 
     expect(initial.dynamicFieldValues).toEqual({ 'is-cleared': 'false' });
+  });
+});
+describe('createSaveDataPrefillFormState', () => {
+  it('initializes save-data create fields from delete-and-new query parameters', () => {
+    const state = createSaveDataPrefillFormState(new URLSearchParams({
+      gameSoftwareMasterId: '101',
+      gameSoftwareId: '201',
+      gameConsoleId: '301',
+      accountId: '401',
+      memoryCardId: '501',
+      memo: 'ignored',
+    }));
+
+    expect(state).toMatchObject({
+      gameSoftwareMasterId: '101',
+      gameSoftwareId: '201',
+      gameConsoleId: '301',
+      accountId: '401',
+      memoryCardId: '501',
+      memo: '',
+      storyProgressDefinitionId: '',
+      dynamicFieldValues: {},
+    });
   });
 });
